@@ -1,0 +1,13 @@
+{
+  "name": "Hello, English",
+  "short_name": "Hello, English",
+  "description": "Inglês do zero, com trilha e tarefas diárias",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#4f46e5",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
