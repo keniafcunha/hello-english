@@ -201,7 +201,7 @@
     var w=cv.clientWidth||300, h=300;
     renderer=new T.WebGLRenderer({antialias:true,alpha:true});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-    renderer.setSize(w,h,false); cv.appendChild(renderer.domElement);
+    renderer.setSize(w,h); cv.appendChild(renderer.domElement);
     scene=new T.Scene(); camera=new T.PerspectiveCamera(40,w/h,.1,50);
     camera.position.set(0,1.5,5); camera.lookAt(0,1.15,0);
     scene.add(new T.HemisphereLight(0xffffff,0xd9c7a8,.95));
@@ -232,7 +232,7 @@
   }
   function pintarBotao(){ if(btn) btn.innerHTML='🐱<b>'+load().moedas+'</b>'; }
   function swatch(l,cur,tipo,p){
-    return l.map(function(it){ var dono=tem(p,l,it.id); return '<div class="ct-sw'+(cur===it.id?' on':'')+'"><i style="background:#'+('000000'+it.hex.toString(16)).slice(-6)+'" data-cat="'+tipo+':'+it.id+'"></i>'+it.nome+(dono?'':'<br>'+it.preco+' 🪙')+'</div>'; }).join('');
+    return l.map(function(it){ var dono=tem(p,l,it.id); return '<div class="ct-sw'+(cur===it.id?' on':'')+'" data-cat="'+tipo+':'+it.id+'"><i style="background:#'+('000000'+it.hex.toString(16)).slice(-6)+'"></i>'+it.nome+(dono?'':'<br>'+it.preco+' 🪙')+'</div>'; }).join('');
   }
   function abrir(){
     css(); var p=load(), ef=efetivo(), e=ef.vis;
@@ -253,7 +253,7 @@
     });
     h+='<div style="text-align:center;margin-top:12px"><button class="ct-x" data-cat="fechar">Fechar</button></div>';
     ov.innerHTML=h; ov.style.display='block'; document.body.style.overflow='hidden';
-    if(!T) carregar(function(){ iniciar3d(); modelo(e); }); else { if(!renderer) iniciar3d(); if(renderer){ var cv=document.getElementById('cat3d'); renderer.setSize(cv.clientWidth||300,300,false); } modelo(e); }
+    if(!T) carregar(function(){ iniciar3d(); modelo(e); }); else { if(!renderer) iniciar3d(); if(renderer){ var cv=document.getElementById('cat3d'); renderer.setSize(cv.clientWidth||300,300); } modelo(e); }
   }
   function fechar(){ if(ov) ov.style.display='none'; document.body.style.overflow=''; prev=null; pintarBotao(); }
   function aplicar(pr,p){ if(pr.tipo==='pelo') p.pelo=pr.id; else if(pr.tipo==='olho') p.olho=pr.id; else p.usa[pr.id]=1; }
