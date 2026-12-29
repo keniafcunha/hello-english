@@ -87,8 +87,9 @@
     document.head.appendChild(st);
   }
   function prefill(){
-    if(!tiles.length) return;
-    for(var k=0;k<tiles.length;k++){ if(!tiles[k].usada && tiles[k].l===tiles[0].l){ tiles[k].usada=true; chosen=[tiles[k].l]; return; } }
+    if(!tiles.length || !rodada[i]) return;
+    var p=rodada[i][0].toUpperCase()[0];
+    for(var k=0;k<tiles.length;k++){ if(!tiles[k].usada && tiles[k].l===p){ tiles[k].usada=true; chosen=[tiles[k].l]; return; } }
   }
   function nova(i2){
     var w=rodada[i2][0].toUpperCase().split('');
