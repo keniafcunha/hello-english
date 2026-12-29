@@ -53,3 +53,16 @@
   var alvo = document.getElementById('app');
   if(alvo) obs.observe(alvo, {childList:true, subtree:true});
 })();
+
+/* Conversação (tela Conversar): voz mais devagar. */
+(function(){
+  try{
+    var s = window.speechSynthesis;
+    if(!s) return;
+    var orig = s.speak.bind(s);
+    s.speak = function(u){
+      try{ if(typeof screen !== 'undefined' && screen === 'talk' && u) u.rate = 0.72; }catch(e){}
+      return orig(u);
+    };
+  }catch(e){}
+})();
