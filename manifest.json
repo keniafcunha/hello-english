@@ -9,13 +9,13 @@
   "lang": "pt-BR",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "https://wsrv.nl/?url=https%3A%2F%2Fkeniafcunha.github.io%2Fhello-english%2Ficon.svg&output=png&w=192&h=192",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "https://wsrv.nl/?url=https%3A%2F%2Fkeniafcunha.github.io%2Fhello-english%2Ficon.svg&output=png&w=512&h=512",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
