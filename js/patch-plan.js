@@ -124,3 +124,90 @@
   }
   window.__fixOpen=function(){ abrir(); };
 })();
+
+/* Gatinho: moedas por estudo, lojinha e personalização. */
+(function(){
+  var ITENS=[
+    {id:'laco',nome:'Laço',preco:30},
+    {id:'oculos',nome:'Óculos',preco:40},
+    {id:'chapeu',nome:'Chapéu',preco:50},
+    {id:'fone',nome:'Fone de ouvido',preco:60},
+    {id:'roupa',nome:'Camiseta',preco:70},
+    {id:'fundo',nome:'Fundo estrelado',preco:80}
+  ];
+  function perfil(){ try{ var ks=Object.keys(localStorage); for(var i=0;i<ks.length;i++){ if(ks[i].indexOf('hello-english-v1:')===0) return ks[i].slice(17); } }catch(e){} return 'kenia'; }
+  function ck(){ return 'hello-english-cat-v1:'+perfil(); }
+  function def(){ return {moedas:30,tem:{},usa:{},dias:{},bonus:{}}; }
+  function load(){ try{ return Object.assign(def(),JSON.parse(localStorage.getItem(ck())||'{}')); }catch(e){ return def(); } }
+  function save(p){ try{ localStorage.setItem(ck(),JSON.stringify(p)); }catch(e){} }
+  function dkey(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+  function item(id){ for(var i=0;i<ITENS.length;i++) if(ITENS[i].id===id) return ITENS[i]; return null; }
+  function svgCat(p){
+    var u=p.usa, s='<svg viewBox="0 0 200 232" style="width:100%;max-width:250px;display:block;margin:0 auto">';
+    s+='<circle cx="100" cy="112" r="98" fill="'+(u.fundo?'#ffeeb8':'#f3ece1')+'"/>';
+    if(u.fundo) s+='<text x="20" y="52" font-size="20">⭐</text><text x="158" y="70" font-size="15">⭐</text><text x="152" y="186" font-size="17">✨</text><text x="24" y="176" font-size="14">⭐</text>';
+    s+='<path d="M146 198 Q190 196 184 156" stroke="#f0a35e" stroke-width="13" fill="none" stroke-linecap="round"/>';
+    s+='<ellipse cx="100" cy="175" rx="44" ry="38" fill="#f7c184"/><ellipse cx="100" cy="184" rx="26" ry="22" fill="#fdecd6"/>';
+    s+='<ellipse cx="78" cy="209" rx="13" ry="8" fill="#f7c184"/><ellipse cx="122" cy="209" rx="13" ry="8" fill="#f7c184"/>';
+    if(u.roupa) s+='<path d="M56 152 Q100 134 144 152 L152 198 Q100 216 48 198 Z" fill="#e8567a"/><path d="M64 170 Q100 178 136 170" stroke="#fff" stroke-width="6" fill="none"/>';
+    s+='<path d="M60 54 L56 12 L96 38 Z" fill="#f7c184"/><path d="M140 54 L144 12 L104 38 Z" fill="#f7c184"/>';
+    s+='<path d="M66 48 L63 24 L86 40 Z" fill="#f6b3c0"/><path d="M134 48 L137 24 L114 40 Z" fill="#f6b3c0"/>';
+    s+='<circle cx="100" cy="82" r="46" fill="#f7c184"/>';
+    s+='<circle cx="83" cy="78" r="7" fill="#3a2e22"/><circle cx="117" cy="78" r="7" fill="#3a2e22"/><circle cx="85" cy="76" r="2.4" fill="#fff"/><circle cx="119" cy="76" r="2.4" fill="#fff"/>';
+    s+='<path d="M95 93 L105 93 L100 100 Z" fill="#e58a8a"/>';
+    s+='<path d="M100 100 Q100 108 92 107" stroke="#b98a5a" stroke-width="2.5" fill="none"/><path d="M100 100 Q100 108 108 107" stroke="#b98a5a" stroke-width="2.5" fill="none"/>';
+    s+='<path d="M66 86 L40 82 M66 94 L40 96 M134 86 L160 82 M134 94 L160 96" stroke="#c9a67a" stroke-width="2.5" stroke-linecap="round"/>';
+    if(u.oculos) s+='<circle cx="83" cy="78" r="17" fill="rgba(255,255,255,.3)" stroke="#2f2a24" stroke-width="4"/><circle cx="117" cy="78" r="17" fill="rgba(255,255,255,.3)" stroke="#2f2a24" stroke-width="4"/>';
+    if(u.fone) s+='<path d="M52 78 Q100 16 148 78" stroke="#3f7fd6" stroke-width="9" fill="none" stroke-linecap="round"/><rect x="36" y="66" width="20" height="36" rx="9" fill="#3f7fd6"/><rect x="144" y="66" width="20" height="36" rx="9" fill="#3f7fd6"/>';
+    if(u.chapeu) s+='<path d="M64 50 Q100 2 136 50 Z" fill="#7c5cff"/><ellipse cx="100" cy="50" rx="54" ry="10" fill="#6a4be0"/><circle cx="100" cy="24" r="9" fill="#fff"/>';
+    if(u.laco) s+='<path d="M100 124 L80 112 L80 136 Z" fill="#ff6b9d"/><path d="M100 124 L120 112 L120 136 Z" fill="#ff6b9d"/><circle cx="100" cy="124" r="7" fill="#ff85ae"/>';
+    return s+'</svg>';
+  }
+  function css(){
+    if(document.getElementById('cat-css')) return;
+    var st=document.createElement('style'); st.id='cat-css';
+    st.textContent='#cat-btn{position:fixed;right:14px;bottom:78px;z-index:9000;border:0;border-radius:999px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:8px 12px;font-size:20px;display:flex;align-items:center;gap:6px}#cat-btn b{font-size:14px;color:#8a6d1f}#cat-ov{position:fixed;inset:0;z-index:9998;background:#fbf8f3;overflow:auto;padding:18px 16px 40px;box-sizing:border-box}#cat-ov *{box-sizing:border-box}#cat-ov .ct-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700;font-size:17px}#cat-ov .ct-x{border:0;background:#efe9df;border-radius:999px;padding:8px 14px;font-size:14px}#cat-ov .ct-card{background:#fff;border-radius:18px;padding:12px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:14px}#cat-ov .ct-nome{text-align:center;font-weight:700;margin:8px 0 2px}#cat-ov .ct-sub{text-align:center;color:#8a7f70;font-size:13px;margin-bottom:12px}#cat-ov .ct-item{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px}#cat-ov .ct-item span{flex:1;font-size:15px}#cat-ov .ct-item button{border:0;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:700;background:#f08a5d;color:#fff}#cat-ov .ct-item button.usando{background:#dfeee0;color:#2e7d32}#cat-ov .ct-item button.bloq{background:#eee;color:#999}#cat-ov .ct-msg{text-align:center;color:#c62828;min-height:20px;font-size:14px;margin:6px 0}';
+    document.head.appendChild(st);
+  }
+  var btn=null, ov=null, msg='';
+  function pintarBotao(){ if(!btn) return; btn.innerHTML='🐱<b>'+load().moedas+'</b>'; }
+  function abrir(){ css(); var p=load(); if(!ov){ ov=document.createElement('div'); ov.id='cat-ov'; document.body.appendChild(ov); ov.addEventListener('click', clique); }
+    var h='<div class="ct-top"><span>🐱 Meu gatinho</span><span>🪙 '+p.moedas+'</span></div>';
+    h+='<div class="ct-card">'+svgCat(p)+'<div class="ct-nome">Mimi</div><div class="ct-sub">Ganhe 10 🪙 a cada bloco do plano concluído e +20 🪙 quando fechar os 5 blocos do dia.</div></div>';
+    h+='<div class="ct-msg">'+msg+'</div>';
+    ITENS.forEach(function(it){
+      var tem=!!p.tem[it.id], usa=!!p.usa[it.id], pode=p.moedas>=it.preco;
+      var b = usa? '<button class="usando" data-cat="tirar:'+it.id+'">Usando ✓</button>' : tem? '<button data-cat="usar:'+it.id+'">Usar</button>' : pode? '<button data-cat="comprar:'+it.id+'">Comprar · '+it.preco+' 🪙</button>' : '<button class="bloq" data-cat="falta">Faltam '+(it.preco-p.moedas)+' 🪙</button>';
+      h+='<div class="ct-item"><span>'+it.nome+(tem?' <small style="color:#8a7f70">(no armário)</small>':'')+'</span>'+b+'</div>';
+    });
+    h+='<div style="text-align:center;margin-top:12px"><button class="ct-x" data-cat="fechar">Fechar</button></div>';
+    ov.innerHTML=h; ov.style.display='block'; document.body.style.overflow='hidden';
+  }
+  function fechar(){ if(ov) ov.style.display='none'; document.body.style.overflow=''; pintarBotao(); }
+  function clique(e){
+    var t=e.target; if(!t||!t.closest) return;
+    var b=t.closest('[data-cat]'); if(!b) return;
+    var a=b.getAttribute('data-cat'); if(a==='fechar'){ fechar(); return; } if(a==='falta') return;
+    var k=a.split(':')[0], id=a.split(':')[1], p=load(), it=item(id); msg='';
+    if(k==='comprar'&&it){ if(p.moedas>=it.preco){ p.moedas-=it.preco; p.tem[id]=1; p.usa[id]=1; save(p); } else msg='Moedas insuficientes.'; }
+    else if(k==='usar'){ p.usa[id]=1; save(p); }
+    else if(k==='tirar'){ delete p.usa[id]; save(p); }
+    save(p); pintarBotao(); abrir();
+  }
+  function ganhar(i){
+    var p=load(), k=dkey(), arr=p.dias[k]||[];
+    if(arr.indexOf(i)>=0) return;
+    arr.push(i); p.dias[k]=arr; p.moedas+=10;
+    if(arr.length>=5 && !p.bonus[k]){ p.bonus[k]=1; p.moedas+=20; }
+    save(p); pintarBotao(); if(ov && ov.style.display==='block') abrir();
+  }
+  function iniciar(){
+    css();
+    if(!btn){ btn=document.createElement('button'); btn.id='cat-btn'; document.body.appendChild(btn); btn.addEventListener('click', function(e){ e.preventDefault(); abrir(); }); }
+    pintarBotao();
+  }
+  document.addEventListener('change', function(e){
+    try{ var t=e.target; if(t && t.dataset && t.dataset.routine!==undefined && t.checked) ganhar(Number(t.dataset.routine)); }catch(err){}
+  });
+  if(document.body) iniciar(); else document.addEventListener('DOMContentLoaded', iniciar);
+})();
