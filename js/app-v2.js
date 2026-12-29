@@ -39,29 +39,38 @@ function unlocked(l){return l.index===0||done(lessons()[l.index-1].id);}
 function today(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function daily(){try{let d=JSON.parse(localStorage.getItem(DAY)||'{}');return d.date===today()?d:{date:today(),checks:[]};}catch(e){return {date:today(),checks:[]};}}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let availableEnglishVoices=[];
+function refreshSpeechVoices(){
+const synth=window.speechSynthesis;
+if(!synth)return;
+availableEnglishVoices=(synth.getVoices()||[]).filter(v=>/^en([_-]|$)/i.test(v.lang||''));
+}
+if('speechSynthesis' in window){
+refreshSpeechVoices();
+window.speechSynthesis.addEventListener&&window.speechSynthesis.addEventListener('voiceschanged',refreshSpeechVoices);
+}
 function speechStatus(message){
 const box=document.getElementById('speech-status')||document.getElementById('speech-result');
 if(box)box.textContent=message;
 }
 function speak(t){
 const synth=window.speechSynthesis,Utterance=window.SpeechSynthesisUtterance;
-if(!synth||!Utterance){speechStatus('Este navegador não oferece leitura de voz. Abra o Hello English no Safari atualizado.');return;}
+if(!synth||!Utterance){speechStatus('A leitura em voz alta não está disponível neste navegador. Atualize o navegador e tente novamente.');return;}
 const phrase=String(t||'').trim();
 if(!phrase){speechStatus('Não há frase disponível para reproduzir.');return;}
 try{
+refreshSpeechVoices();
 const u=new Utterance(phrase);
 u.lang='en-US';u.rate=.88;u.pitch=1;u.volume=1;
-const voices=synth.getVoices()||[];
-const voice=voices.find(v=>/^en-US$/i.test(v.lang))||voices.find(v=>/^en(-|_)/i.test(v.lang));
+const voice=availableEnglishVoices.find(v=>/^en-US$/i.test(v.lang))||availableEnglishVoices.find(v=>/^en-GB$/i.test(v.lang))||availableEnglishVoices[0];
 if(voice){u.voice=voice;u.lang=voice.lang||'en-US';}
 u.onstart=()=>speechStatus('▶ Reproduzindo em inglês…');
 u.onend=()=>speechStatus('✓ Áudio finalizado. Toque novamente para ouvir.');
-u.onerror=e=>speechStatus('O Safari não conseguiu reproduzir a fala ('+(e&&e.error?e.error:'erro de áudio')+'). Confira o volume e tente novamente.');
+u.onerror=e=>speechStatus('Não foi possível reproduzir o áudio ('+(e&&e.error?e.error:'falha na voz do dispositivo')+'). Confira o volume e tente novamente.');
 synth.cancel();
-synth.resume();
 synth.speak(u);
-setTimeout(()=>{if(!synth.speaking&&!synth.pending)speechStatus('O navegador não iniciou o áudio. Verifique o modo silencioso e o volume do iPhone; depois toque novamente.');},1500);
-}catch(err){speechStatus('Não foi possível iniciar o áudio neste navegador. Tente fechar e abrir o aplicativo novamente.');}
+window.setTimeout(()=>{if(!synth.speaking&&!synth.pending)speechStatus('O navegador não iniciou a reprodução. Verifique o volume, aguarde alguns segundos e toque novamente.');},1800);
+}catch(err){speechStatus('Não foi possível iniciar o áudio. Feche e abra o app e tente novamente.');}
 }
 function head(k,t,s){return '<header class="page-head"><div class="eyebrow">'+k+'</div><h1>'+t+'</h1><p>'+s+'</p></header>';}
 function nav(){return '<nav class="nav"><button data-screen="home" class="'+(screen==='home'?'active':'')+'"><span>⌂</span>Hoje</button><button data-screen="course" class="'+(screen==='course'?'active':'')+'"><span>▤</span>Curso</button><button data-screen="talk" class="'+(screen==='talk'?'active':'')+'"><span>◖</span>Conversar</button><button data-screen="progress" class="'+(screen==='progress'?'active':'')+'"><span>▥</span>Progresso</button></nav>';}
