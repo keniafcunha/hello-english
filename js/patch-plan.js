@@ -157,13 +157,13 @@
   var T=null, scene=null, camera=null, renderer=null, grupo=null, raf=null, drag=null;
   function carregar(cb){ if(window.THREE) return cb(); var s=document.createElement('script'); s.src=CDN; s.onload=cb; s.onerror=function(){ msg='Sem internet para carregar o 3D.'; }; document.head.appendChild(s); }
   function mat(c,r){ return new T.MeshStandardMaterial({color:c,roughness:r===undefined?0.75:r,metalness:0.04}); }
-  function mesh(g,geo,m,pos,rot,sc){ var o=new T.Mesh(geo,m); if(pos)o.position.set(pos[0],pos[1],pos[2]); if(rot)o.rotation.set(rot[0],rot[1],rot[2]); if(sc)o.scale.set(sc[0],sc[1],sc[2]); g.add(o); return o; }
+  function mesh(g,geo,m,pos,rot,sc){ var o=new T.Mesh(geo,m); if(pos)o.position.set(pos[0],pos[1],pos[2]); if(rot)o.rotation.set(rot[0],rot[1],rot[2]); if(sc)o.scale.set(sc[0],sc[1],sc[2]); o.castShadow=true; g.add(o); return o; }
   function construir(e){
     var g=new T.Group();
     var itP=acha(PELO,e.pelo)||PELO[0], itO=acha(OLHO,e.olho)||OLHO[0];
-    var mFur=mat(itP.hex), mBelly=mat(0xece0ff), mPink=mat(0xffb6d6), mEye=mat(itO.hex,0.35), mDark=mat(0x34205f,0.4), mWhite=mat(0xffffff,0.45), mLine=mat(0x5b2e91,0.6), mNose=mat(0xef8db9,0.5);
+    var mFur=mat(itP.hex,0.9), mBelly=mat(0xece0ff,0.9), mPink=mat(0xffb6d6,0.7), mEye=mat(itO.hex,0.12), mDark=mat(0x34205f,0.08), mWhite=mat(0xffffff,0.1), mLine=mat(0x5b2e91,0.6), mNose=mat(0xef8db9,0.35);
     var S=function(r){ return new T.SphereGeometry(r,26,18); };
-    mesh(g,new T.CircleGeometry(.85,30),new T.MeshStandardMaterial({color:0x000000,transparent:true,opacity:.18}),[0,.02,.05],[-Math.PI/2,0,0]);
+    var pl=new T.Mesh(new T.CircleGeometry(1.15,40),new T.ShadowMaterial({opacity:.3})); pl.rotation.x=-Math.PI/2; pl.position.y=0.006; pl.receiveShadow=true; g.add(pl);
     mesh(g,S(.62),mFur,[0,.62,0],null,[1,1.02,.95]);
     mesh(g,S(.42),mBelly,[0,.58,.34],null,[1,1,.55]);
     var pts=[new T.Vector3(0,.5,-.55),new T.Vector3(.3,.7,-.85),new T.Vector3(.68,.95,-.8),new T.Vector3(.86,1.3,-.55)];
@@ -178,15 +178,18 @@
     mesh(g,S(.2),mFur,[-.36,.07,-.12],null,[1,.7,1.2]);
     mesh(g,S(.2),mFur,[.36,.07,-.12],null,[1,.7,1.2]);
     mesh(g,S(.78),mFur,[0,1.62,0],null,[1.04,.98,.96]);
-    mesh(g,new T.ConeGeometry(.3,.52,4),mFur,[-.46,2.32,0],[0,Math.PI/4,-.16]);
-    mesh(g,new T.ConeGeometry(.3,.52,4),mFur,[.46,2.32,0],[0,Math.PI/4,.16]);
-    mesh(g,new T.ConeGeometry(.18,.34,4),mPink,[-.46,2.28,.09],[0,Math.PI/4,-.16]);
-    mesh(g,new T.ConeGeometry(.18,.34,4),mPink,[.46,2.28,.09],[0,Math.PI/4,.16]);
+    mesh(g,S(.30),mFur,[-.46,1.32,.42],null,[1,.85,.8]);
+    mesh(g,S(.30),mFur,[.46,1.32,.42],null,[1,.85,.8]);
+    mesh(g,S(.32),mFur,[-.48,2.36,0],[0,0,-.28],[1,1.5,.6]);
+    mesh(g,S(.32),mFur,[.48,2.36,0],[0,0,.28],[1,1.5,.6]);
+    mesh(g,S(.19),mPink,[-.46,2.34,.16],[0,0,-.28],[1,1.45,.5]);
+    mesh(g,S(.19),mPink,[.46,2.34,.16],[0,0,.28],[1,1.45,.5]);
     [-1,1].forEach(function(s){
-      mesh(g,S(.27),mWhite,[s*.33,1.68,.55],null,[1,1.25,.5]);
-      mesh(g,S(.17),mEye,[s*.33,1.68,.7],null,[1,1.25,.4]);
-      mesh(g,S(.075),mDark,[s*.33,1.66,.78],null,[1,1.2,.5]);
-      mesh(g,S(.05),mWhite,[s*.27,1.83,.8]);
+      mesh(g,S(.30),mWhite,[s*.34,1.70,.50],null,[1,1.28,.55]);
+      mesh(g,S(.19),mEye,[s*.35,1.70,.66],null,[1,1.3,.42]);
+      mesh(g,S(.095),mDark,[s*.35,1.68,.755],null,[1,1.2,.55]);
+      mesh(g,S(.055),mWhite,[s*.28,1.86,.80]);
+      mesh(g,S(.03),mWhite,[s*.40,1.62,.82]);
       mesh(g,new T.CylinderGeometry(.008,.008,.34,6),mLine,[s*.56,1.5,.5],[0,0,Math.PI/2+s*.2]);
       mesh(g,new T.CylinderGeometry(.008,.008,.34,6),mLine,[s*.56,1.38,.5],[0,0,Math.PI/2+s*.2]);
     });
@@ -204,23 +207,25 @@
     return g;
   }
   function limpar(g){ g.traverse(function(o){ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); }); }
+  function anexar(){ var cv=document.getElementById('cat3d'); if(!cv||!renderer) return; if(renderer.domElement.parentNode!==cv) cv.appendChild(renderer.domElement); renderer.setSize(cv.clientWidth||300,300); }
   function iniciar3d(){
     T=window.THREE; var cv=document.getElementById('cat3d'); if(!cv||!T) return;
     var w=cv.clientWidth||300, h=300;
     renderer=new T.WebGLRenderer({antialias:true,alpha:true});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-    renderer.setSize(w,h); cv.appendChild(renderer.domElement);
+    renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap;
+    renderer.setSize(w,h); anexar();
     scene=new T.Scene(); camera=new T.PerspectiveCamera(40,w/h,.1,50);
     camera.position.set(0,1.55,5.4); camera.lookAt(0,1.25,0);
     scene.add(new T.HemisphereLight(0xffffff,0xcdb9a0,.95));
-    var d1=new T.DirectionalLight(0xffffff,.8); d1.position.set(3,5,4); scene.add(d1);
+    var d1=new T.DirectionalLight(0xffffff,.9); d1.position.set(3,5,4); d1.castShadow=true; d1.shadow.mapSize.set(1024,1024); d1.shadow.camera.left=-3; d1.shadow.camera.right=3; d1.shadow.camera.top=4; d1.shadow.camera.bottom=-1; scene.add(d1);
     var d2=new T.DirectionalLight(0xffffff,.35); d2.position.set(-4,2,-3); scene.add(d2);
     var el=renderer.domElement; el.style.touchAction='pan-y';
     el.addEventListener('pointerdown',function(e){ drag={x:e.clientX,r:grupo?grupo.rotation.y:0}; });
     el.addEventListener('pointermove',function(e){ if(drag&&grupo){ grupo.rotation.y=drag.r+(e.clientX-drag.x)*0.012; } });
     el.addEventListener('pointerup',function(){ drag=null; });
     el.addEventListener('pointercancel',function(){ drag=null; });
-    if(!raf) (function loop(){ raf=requestAnimationFrame(loop); if(grupo&&!drag) grupo.rotation.y+=0.004; if(renderer&&scene&&camera) renderer.render(scene,camera); })();
+    if(!raf) (function loop(){ raf=requestAnimationFrame(loop); if(grupo){ if(!drag) grupo.rotation.y+=0.004; grupo.position.y=Math.sin(Date.now()*0.0022)*0.035; } if(renderer&&scene&&camera) renderer.render(scene,camera); })();
   }
   function modelo(e){ if(!scene||!T) return; if(grupo){ scene.remove(grupo); limpar(grupo); } grupo=construir(e); scene.add(grupo); }
   function efetivo(){
@@ -258,7 +263,7 @@
     });
     h+='<div style="text-align:center;margin:12px 0"><button class="ct-x" data-cat="fechar">Fechar</button></div>';
     ov.innerHTML=h; ov.style.display='block'; document.body.style.overflow='hidden';
-    if(!T) carregar(function(){ iniciar3d(); modelo(e); }); else { if(!renderer) iniciar3d(); if(renderer){ var cv=document.getElementById('cat3d'); renderer.setSize(cv.clientWidth||300,300); } modelo(e); }
+    if(!T) carregar(function(){ iniciar3d(); modelo(e); }); else { if(!renderer) iniciar3d(); anexar(); modelo(e); }
   }
   function fechar(){ if(ov) ov.style.display='none'; document.body.style.overflow=''; prev=null; pintarBotao(); }
   function aplicar(pr,p){ if(pr.tipo==='pelo') p.pelo=pr.id; else if(pr.tipo==='olho') p.olho=pr.id; else if(pr.tipo==='cena') p.cena=pr.id; else p.usa[pr.id]=1; }
