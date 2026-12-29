@@ -1,4 +1,4 @@
-/* js/patch-plan.js — o Plano de hoje marca o item e abre o conteúdo. */
+/* js/patch-plan.js — o Plano de hoje marca o item, abre o conteúdo e conclui a Revisão. */
 (function(){
   function go(sel){ var b = document.querySelector(sel); if(b) b.click(); return b; }
   document.addEventListener('click', function(e){
@@ -20,4 +20,20 @@
       go('[data-screen="talk"]');
     }, 60);
   }, true);
+
+  /* Revisão concluída: sem questões pendentes na sessão de revisão -> marca o bloco Revisão (índice 0). */
+  setInterval(function(){
+    try{
+      if(typeof DAY === 'undefined' || !DAY) return;
+      if(typeof state === 'undefined' || !state || !Array.isArray(state.erros)) return;
+      if(typeof ex === 'undefined' || !ex || !ex.review) return;
+      if(state.erros.length) return;
+      var d = daily();
+      if(d.checks.indexOf(0) < 0){
+        d.checks.push(0);
+        localStorage.setItem(DAY, JSON.stringify(d));
+        if(screen === 'home' && typeof render === 'function') render();
+      }
+    }catch(err){}
+  }, 700);
 })();
