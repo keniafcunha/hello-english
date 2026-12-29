@@ -41,6 +41,20 @@ const box=document.getElementById('speech-status')||document.getElementById('spe
 if(box)box.textContent=message;
 }
 function speak(t){
+const phrase=String(t||'').trim();
+if(!phrase){speechStatus('Não há frase disponível para reproduzir.');return;}
+let au=window.__eqAu;
+try{
+if(!au){au=window.__eqAu=new Audio();au.preload='auto';}
+au.onended=()=>speechStatus('✓ Áudio finalizado. Toque novamente para ouvir.');
+au.onerror=()=>{au.onerror=null;synthSpeak(phrase);};
+speechStatus('▶ Reproduzindo em inglês…');
+au.src='https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q='+encodeURIComponent(phrase);
+const pr=au.play();
+if(pr&&pr.catch)pr.catch(()=>{synthSpeak(phrase);});
+}catch(err){synthSpeak(phrase);}
+}
+function synthSpeak(t){
 const synth=window.speechSynthesis,Utterance=window.SpeechSynthesisUtterance;
 if(!synth||!Utterance){speechStatus('A leitura em voz alta não está disponível neste navegador. Atualize o navegador e tente novamente.');return;}
 const phrase=String(t||'').trim();
