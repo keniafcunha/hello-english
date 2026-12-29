@@ -39,7 +39,21 @@ function unlocked(l){return l.index===0||done(lessons()[l.index-1].id);}
 function today(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function daily(){try{let d=JSON.parse(localStorage.getItem(DAY)||'{}');return d.date===today()?d:{date:today(),checks:[]};}catch(e){return {date:today(),checks:[]};}}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function speak(t){if(!('speechSynthesis'in window)){alert('A leitura em voz alta não está disponível neste navegador.');return;}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.88;speechSynthesis.speak(u);}
+function speak(t){
+const synth=window.speechSynthesis,Utterance=window.SpeechSynthesisUtterance;
+if(!synth||!Utterance){alert('A leitura em voz alta não está disponível neste navegador.');return;}
+try{
+if(synth.paused)synth.resume();
+if(synth.speaking)synth.cancel();
+const u=new Utterance(String(t||''));
+u.lang='en-US';u.rate=.88;u.pitch=1;u.volume=1;
+const voices=synth.getVoices();
+const voice=voices.find(v=>/^en-US$/i.test(v.lang))||voices.find(v=>/^en-/i.test(v.lang));
+if(voice)u.voice=voice;
+u.onerror=()=>{const box=document.getElementById('speech-result');if(box)box.textContent='Não foi possível reproduzir o áudio. Verifique o volume e tente tocar novamente.';};
+synth.speak(u);
+}catch(err){alert('Não foi possível iniciar o áudio. Tente novamente.');}
+}
 function head(k,t,s){return '<header class="page-head"><div class="eyebrow">'+k+'</div><h1>'+t+'</h1><p>'+s+'</p></header>';}
 function nav(){return '<nav class="nav"><button data-screen="home" class="'+(screen==='home'?'active':'')+'"><span>⌂</span>Hoje</button><button data-screen="course" class="'+(screen==='course'?'active':'')+'"><span>▤</span>Curso</button><button data-screen="talk" class="'+(screen==='talk'?'active':'')+'"><span>◖</span>Conversar</button><button data-screen="progress" class="'+(screen==='progress'?'active':'')+'"><span>▥</span>Progresso</button></nav>';}
 function home(){let a=lessons(),n=a.filter(l=>done(l.id)).length,next=a.find(l=>!done(l.id)),d=daily();let h=head('HELLO, ENGLISH','Oi! Vamos aprender?','Um passo de cada vez. Seu inglês começa aqui.');let routineHtml=routine.map((r,i)=>'<label class="routine-item '+(d.checks.includes(i)?'checked':'')+'"><input type="checkbox" data-routine="'+i+'" '+(d.checks.includes(i)?'checked':'')+'><span class="routine-icon">'+r[3]+'</span><span class="routine-copy"><b>'+r[0]+'</b><small>'+r[2]+'</small></span><span class="routine-time">'+r[1]+'</span></label>').join('');return h+'<section class="hero"><div class="hero-top"><span>SEU OBJETIVO</span><span class="hero-pill">INICIANTE · A1</span></div><h2>Inglês para a vida real.</h2><p>Uma hora por dia para entender, responder e conversar com mais confiança.</p><div class="hero-stats"><div><b>60 min</b><small>por dia</small></div><div><b>'+n+'/'+a.length+'</b><small>lições</small></div><div><b>'+state.xp+'</b><small>pontos XP</small></div></div></section><section class="section-title"><div><span class="eyebrow">SUA ROTINA</span><h2>Plano de hoje</h2></div><strong>'+d.checks.length+'/5</strong></section><div class="routine">'+routineHtml+'</div><section class="next-card"><div class="eyebrow">PRÓXIMO PASSO</div><h2>'+(next?esc(next.nome):'Você concluiu a trilha!')+'</h2><p>'+(next?esc(next.objetivo):'Continue praticando para manter seu inglês ativo.')+'</p><button class="primary" data-open="'+(next?next.id:'')+'" '+(next?'':'disabled')+'>'+(n===0?'Começar do zero':'Continuar aprendendo')+' →</button></section><div class="tip-strip">💡 Fale as frases em voz alta. Errar faz parte do aprendizado.</div>';}
