@@ -7,9 +7,7 @@
     if(!t || !t.closest) return;
     var fb = t.closest('[data-finish]');
     if(fb){
-      e.preventDefault(); e.stopPropagation();
-      if(passou()){ screen = 'home'; render(); }
-      else { fb.click(); }
+      if(passou()){ e.preventDefault(); e.stopPropagation(); screen = 'home'; render(); }
       return;
     }
     var it = t.closest('.routine-item');
