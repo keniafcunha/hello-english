@@ -100,6 +100,7 @@
     for(k=0;k<tiles.length;k++){ ti+='<button class="fx-tile'+(tiles[k].usada?' off':'')+'" data-fx="'+k+'">'+tiles[k].l+'</button>'; }
     box.innerHTML=topo()+'<h2>Qual é a palavra em inglês?</h2><div class="fx-pt">'+w[1]+'</div>'+dica+'<div class="fx-slots">'+sl+'</div><div class="fx-tiles">'+ti+'</div><div class="fx-msg" id="fxm"></div><div class="fx-btns"><button class="fx-x" data-fxclear="1">Apagar</button></div><div class="fx-tip" id="fxtip"></div>';
   }
+  function reinicia(){ var c=rodada[i][0].toUpperCase()[0]; chosen=[]; tiles.forEach(function(tl){ tl.usada=false; }); for(var q=0;q<tiles.length;q++){ if(!tiles[q].usada && tiles[q].l===c){ tiles[q].usada=true; chosen=[c]; break; } } }
   function dicaTexto(w){
     if(erros===3) return 'A palavra tem '+w.length+' letras e termina com “'+w[w.length-1]+'”.';
     if(erros===4 && w.length>2) return 'A segunda letra é “'+w[1]+'”.';
@@ -111,7 +112,7 @@
     var t=e.target; if(!t||!t.closest) return;
     if(t.closest('[data-fxclose]')){ fechar(); return; }
     if(t.closest('[data-fxgo]')){ fase='montar'; pintar(); return; }
-    if(t.closest('[data-fxclear]')){ chosen=[]; tiles.forEach(function(tl){ tl.usada=false; }); pintar(); return; }
+    if(t.closest('[data-fxclear]')){ reinicia(); pintar(); return; }
     var b=t.closest('[data-fx]'); if(!b) return;
     var k=Number(b.getAttribute('data-fx')); if(tiles[k].usada) return;
     tiles[k].usada=true; chosen.push(tiles[k].l);
@@ -123,7 +124,7 @@
         setTimeout(function(){ i++; if(i>=rodada.length){ pintar(true); } else { nova(i); pintar(); } }, 1000); return; }
       erros++;
       if(m){ m.className='fx-msg no'; m.textContent=erros>=3?'✕ Quase! Veja a dica abaixo. 💡':'✕ Quase!'; }
-      setTimeout(function(){ chosen=[]; tiles.forEach(function(tl){ tl.usada=false; }); pintar(); }, 1000); return;
+      setTimeout(function(){ reinicia(); pintar(); }, 1000); return;
     }
     pintar();
   }
