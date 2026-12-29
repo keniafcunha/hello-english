@@ -69,38 +69,44 @@
   }catch(e){}
 })();
 
-/* Fixação: jogo "monte a palavra" (6 palavras por dia). */
+/* Fixação nível A1: veja, memorize e monte a palavra (4 palavras por dia). */
 (function(){
-  var PALAVRAS=[['water','água'],['house','casa'],['friend','amigo(a)'],['family','família'],['teacher','professor(a)'],['school','escola'],['morning','manhã'],['night','noite'],['breakfast','café da manhã'],['dinner','jantar'],['money','dinheiro'],['market','mercado'],['street','rua'],['happy','feliz'],['tired','cansado(a)'],['hungry','com fome'],['beautiful','bonito(a)'],['difficult','difícil'],['always','sempre'],['never','nunca'],['tomorrow','amanhã'],['yesterday','ontem'],['because','porque'],['work','trabalho'],['study','estudar'],['speak','falar'],['listen','ouvir'],['understand','entender'],['answer','responder'],['question','pergunta'],['chicken','frango'],['coffee','café'],['apple','maçã'],['bread','pão'],['cheese','queijo']];
-  var box=null, rodada=[], i=0, chosen=[], tiles=[];
+  var PALAVRAS=[['cat','gato'],['dog','cachorro'],['sun','sol'],['red','vermelho'],['blue','azul'],['book','livro'],['milk','leite'],['rice','arroz'],['fish','peixe'],['door','porta'],['home','casa'],['love','amor'],['name','nome'],['good','bom'],['happy','feliz'],['water','água'],['apple','maçã'],['bread','pão'],['house','casa'],['green','verde'],['night','noite'],['morning','manhã'],['school','escola'],['family','família'],['friend','amigo(a)'],['coffee','café'],['money','dinheiro'],['phone','telefone'],['table','mesa'],['chair','cadeira']];
+  var box=null, rodada=[], i=0, chosen=[], tiles=[], fase='ver', tipTimer=null;
   function shuffle(a){ for(var k=a.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var t=a[k]; a[k]=a[j]; a[j]=t; } return a; }
   function hoje(){ try{ return today(); }catch(e){ return new Date().toISOString().slice(0,10); } }
   function montarRodada(){
-    var seed=7, s=hoje(); for(var k=0;k<s.length;k++) seed=(seed*31+s.charCodeAt(k))%99991;
+    var seed=11, s=hoje(); for(var k=0;k<s.length;k++) seed=(seed*31+s.charCodeAt(k))%99991;
     var pool=PALAVRAS.slice(); rodada=[];
-    while(rodada.length<6 && pool.length){ seed=(Math.abs(seed)*1103515245+12345)%2147483647; var idx=seed%pool.length; rodada.push(pool.splice(idx,1)[0]); }
+    while(rodada.length<4 && pool.length){ seed=(Math.abs(seed)*1103515245+12345)%2147483647; var idx=seed%pool.length; rodada.push(pool.splice(idx,1)[0]); }
   }
   function css(){
     if(document.getElementById('fix-css')) return;
     var st=document.createElement('style'); st.id='fix-css';
-    st.textContent='#fix{position:fixed;inset:0;z-index:9999;background:#fbf8f3;overflow:auto;padding:20px 16px 40px;box-sizing:border-box}#fix *{box-sizing:border-box}#fix .fx-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#8a7f70;margin-bottom:14px}#fix .fx-x{border:0;background:#efe9df;border-radius:999px;padding:8px 14px;font-size:14px}#fix h2{margin:6px 0 2px;font-size:20px}#fix .fx-pt{font-size:26px;font-weight:700;margin:10px 0 16px;color:#2d2a26}#fix .fx-slots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}#fix .fx-slot{width:40px;height:46px;border-bottom:3px solid #c9bfae;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;text-transform:uppercase}#fix .fx-slot.on{border-color:#f08a5d}#fix .fx-tiles{display:flex;gap:8px;flex-wrap:wrap}#fix .fx-tile{width:46px;height:46px;border-radius:10px;border:1px solid #d8cfc0;background:#fff;font-size:22px;font-weight:700;text-transform:uppercase}#fix .fx-tile.off{opacity:.25}#fix .fx-msg{margin-top:16px;font-size:16px;min-height:24px}#fix .fx-msg.ok{color:#2e7d32}#fix .fx-msg.no{color:#c62828}#fix .fx-btns{margin-top:20px}';
+    st.textContent='#fix{position:fixed;inset:0;z-index:9999;background:#fbf8f3;overflow:auto;padding:20px 16px 40px;box-sizing:border-box}#fix *{box-sizing:border-box}#fix .fx-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#8a7f70;margin-bottom:14px}#fix .fx-x{border:0;background:#efe9df;border-radius:999px;padding:8px 14px;font-size:14px}#fix h2{margin:8px 0 4px;font-size:19px}#fix .fx-en{font-size:40px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#2d2a26;margin:26px 0 6px}#fix .fx-pt{font-size:26px;font-weight:700;color:#f08a5d;margin:0 0 18px}#fix .fx-big{margin-top:26px;width:100%;border:0;border-radius:14px;background:#f08a5d;color:#fff;font-size:18px;font-weight:700;padding:16px}#fix .fx-slots{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 18px}#fix .fx-slot{width:42px;height:48px;border-bottom:3px solid #c9bfae;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;text-transform:uppercase}#fix .fx-slot.on{border-color:#f08a5d}#fix .fx-tiles{display:flex;gap:8px;flex-wrap:wrap}#fix .fx-tile{width:50px;height:50px;border-radius:10px;border:1px solid #d8cfc0;background:#fff;font-size:24px;font-weight:700;text-transform:uppercase}#fix .fx-tile.off{opacity:.25}#fix .fx-msg{margin-top:16px;font-size:17px;min-height:26px}#fix .fx-msg.ok{color:#2e7d32}#fix .fx-msg.no{color:#c62828}#fix .fx-btns{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}#fix .fx-tip{margin-top:14px;font-size:28px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#8a7f70}';
     document.head.appendChild(st);
   }
-  function abrir(){ css(); if(!box){ box=document.createElement('div'); box.id='fix'; document.body.appendChild(box); box.addEventListener('click', clique); } box.style.display='block'; montarRodada(); i=0; nova(0); pintar(); document.body.style.overflow='hidden'; }
+  function abrir(){ css(); if(!box){ box=document.createElement('div'); box.id='fix'; document.body.appendChild(box); box.addEventListener('click', clique); } box.style.display='block'; montarRodada(); i=0; fase='ver'; pintar(); document.body.style.overflow='hidden'; }
   function fechar(){ if(box) box.style.display='none'; document.body.style.overflow=''; try{ if(typeof render==='function') render(); }catch(e){} }
-  function nova(i2){ var w=rodada[i2][0].split(''); tiles=shuffle(w.map(function(l){ return {l:l, usada:false}; })); chosen=[]; }
+  function nova(i2){ var w=rodada[i2][0].toUpperCase().split(''); tiles=shuffle(w.map(function(l){ return {l:l, usada:false}; })); chosen=[]; fase='ver'; }
+  function topo(){ return '<div class="fx-top"><span>FIXAÇÃO · NIVEL A1 · '+(i+1)+'/'+rodada.length+'</span><button class="fx-x" data-fxclose="1">Fechar ✕</button></div>'; }
   function pintar(fim){
-    var w=rodada[i]||['',''];
-    var sl='', ti='', k;
-    for(k=0;k<w[0].length;k++){ sl+='<div class="fx-slot'+(chosen[k]?' on':'')+'">'+(chosen[k]||'')+'</div>'; }
-    if(!fim){ for(k=0;k<tiles.length;k++){ ti+='<button class="fx-tile'+(tiles[k].usada?' off':'')+'" data-fx="'+k+'">'+tiles[k].l+'</button>'; } }
-    box.innerHTML='<div class="fx-top"><span>FIXAÇÃO · '+(fim? rodada.length+'/'+rodada.length : (i+1)+'/'+rodada.length)+'</span><button class="fx-x" data-fxclose="1">Fechar ✕</button></div>'+
-      (fim? '<h2>🎉 Muito bem!</h2><p style="margin:6px 0 0;color:#8a7f70">Você montou as 6 palavras de hoje.</p>' : '<h2>Monte a palavra</h2><p style="margin:0;color:#8a7f70">Toque nas letras na ordem certa.</p><div class="fx-pt">'+w[1]+'</div><div class="fx-slots">'+sl+'</div><div class="fx-tiles">'+ti+'</div>')+
-      '<div class="fx-msg" id="fxm"></div>'+(fim? '' : '<div class="fx-btns"><button class="fx-x" data-fxclear="1">Apagar</button></div>');
+    if(fim){ box.innerHTML=topo()+'<h2>🎉 Muito bem!</h2><p style="margin:6px 0 0;color:#8a7f70">Você treinou as 4 palavras de hoje.</p><div class="fx-btns"><button class="fx-x" data-fxclose="1">Voltar ao início</button></div>'; return; }
+    var w=rodada[i];
+    if(fase==='ver'){
+      box.innerHTML=topo()+'<h2>Olhe e memorize</h2><div class="fx-en">'+w[0]+'</div><div class="fx-pt">'+w[1]+'</div><p style="margin:0;color:#8a7f70">Leia a palavra em inglês duas vezes. Depois você vai montá-la.</p><button class="fx-big" data-fxgo="1">Pronto, vamos montar →</button>';
+      return;
+    }
+    var sl='', ti='', k, ww=w[0].toUpperCase();
+    for(k=0;k<ww.length;k++){ sl+='<div class="fx-slot'+(chosen[k]?' on':'')+'">'+(chosen[k]||'')+'</div>'; }
+    for(k=0;k<tiles.length;k++){ ti+='<button class="fx-tile'+(tiles[k].usada?' off':'')+'" data-fx="'+k+'">'+tiles[k].l+'</button>'; }
+    box.innerHTML=topo()+'<h2>Monte a palavra em inglês</h2><div class="fx-pt">'+w[1]+'</div><div class="fx-slots">'+sl+'</div><div class="fx-tiles">'+ti+'</div><div class="fx-msg" id="fxm"></div><div class="fx-btns"><button class="fx-x" data-fxtip="1">Ver a palavra</button><button class="fx-x" data-fxclear="1">Apagar</button></div><div class="fx-tip" id="fxtip"></div>';
   }
   function clique(e){
     var t=e.target; if(!t||!t.closest) return;
     if(t.closest('[data-fxclose]')){ fechar(); return; }
+    if(t.closest('[data-fxgo]')){ fase='montar'; pintar(); return; }
+    if(t.closest('[data-fxtip]')){ var tp=document.getElementById('fxtip'); if(tp){ tp.textContent=rodada[i][0].toLowerCase(); if(tipTimer) clearTimeout(tipTimer); tipTimer=setTimeout(function(){ if(tp) tp.textContent=''; }, 3000); } return; }
     if(t.closest('[data-fxclear]')){ chosen=[]; tiles.forEach(function(tl){ tl.usada=false; }); pintar(); return; }
     var b=t.closest('[data-fx]'); if(!b) return;
     var k=Number(b.getAttribute('data-fx')); if(tiles[k].usada) return;
@@ -109,10 +115,10 @@
     if(atual.length===w.length){
       pintar();
       var m=document.getElementById('fxm');
-      if(atual===w){ if(m){ m.className='fx-msg ok'; m.textContent='✓ Isso! '+rodada[i][0]; }
-        setTimeout(function(){ i++; if(i>=rodada.length){ pintar(true); } else { nova(i); pintar(); } }, 800); return; }
-      if(m){ m.className='fx-msg no'; m.textContent='✕ Quase! Tente de novo.'; }
-      setTimeout(function(){ chosen=[]; tiles.forEach(function(tl){ tl.usada=false; }); pintar(); }, 800); return;
+      if(atual===w){ if(m){ m.className='fx-msg ok'; m.textContent='✓ Isso! '+rodada[i][0]+' = '+rodada[i][1]; }
+        setTimeout(function(){ i++; if(i>=rodada.length){ pintar(true); } else { nova(i); pintar(); } }, 1000); return; }
+      if(m){ m.className='fx-msg no'; m.textContent='✕ Quase! Toque em “Ver a palavra” se precisar.'; }
+      setTimeout(function(){ chosen=[]; tiles.forEach(function(tl){ tl.usada=false; }); pintar(); }, 1000); return;
     }
     pintar();
   }
