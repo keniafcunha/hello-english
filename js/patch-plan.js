@@ -94,7 +94,7 @@
   function nova(i2){
     var w=rodada[i2][0].toUpperCase().split('');
     tiles=shuffle(w.map(function(l){ return {l:l, usada:false}; }));
-    chosen=[]; fase='ver'; prefill();
+    chosen=[]; fase='montar'; prefill();
   }
   function abrir(){ css(); if(!box){ box=document.createElement('div'); box.id='fix'; document.body.appendChild(box); box.addEventListener('click', clique); } box.style.display='block'; montarRodada(); i=0; nova(0); pintar(); document.body.style.overflow='hidden'; }
   function fechar(){ if(box) box.style.display='none'; document.body.style.overflow=''; try{ if(typeof render==='function') render(); }catch(e){} }
