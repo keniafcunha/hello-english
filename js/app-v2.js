@@ -40,20 +40,7 @@ function speechStatus(message){
 const box=document.getElementById('speech-status')||document.getElementById('speech-result');
 if(box)box.textContent=message;
 }
-function speak(t){
-const phrase=String(t||'').trim();
-if(!phrase){speechStatus('Não há frase disponível para reproduzir.');return;}
-let au=window.__eqAu;
-try{
-if(!au){au=window.__eqAu=new Audio();au.preload='auto';}
-au.onended=()=>speechStatus('✓ Áudio finalizado. Toque novamente para ouvir.');
-au.onerror=()=>{au.onerror=null;synthSpeak(phrase);};
-speechStatus('▶ Reproduzindo em inglês…');
-au.src='https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q='+encodeURIComponent(phrase);
-const pr=au.play();
-if(pr&&pr.catch)pr.catch(()=>{synthSpeak(phrase);});
-}catch(err){synthSpeak(phrase);}
-}
+function speak(t){synthSpeak(t);}
 function synthSpeak(t){
 const synth=window.speechSynthesis,Utterance=window.SpeechSynthesisUtterance;
 if(!synth||!Utterance){speechStatus('A leitura em voz alta não está disponível neste navegador. Atualize o navegador e tente novamente.');return;}
@@ -68,9 +55,8 @@ if(voice){u.voice=voice;u.lang=voice.lang||'en-US';}
 u.onstart=()=>speechStatus('▶ Reproduzindo em inglês…');
 u.onend=()=>{let dt=Date.now()-(window.__eqSpT0||0);speechStatus(dt<1300?'Não saiu som. No iPhone, desligue o modo silencioso (botão lateral) e toque de novo.':'✓ Áudio finalizado. Toque novamente para ouvir.');};
 u.onerror=e=>speechStatus('Não foi possível reproduzir o áudio ('+(e&&e.error?e.error:'falha na voz do dispositivo')+'). Confira o volume e tente novamente.');
-if(synth.speaking||synth.pending)synth.cancel();
 window.__eqSpT0=Date.now();
-window.setTimeout(()=>{try{synth.resume&&synth.resume();synth.speak(u);}catch(err){speechStatus('Não foi possível iniciar o áudio.');}},90);
+try{synth.resume&&synth.resume();if(synth.speaking||synth.pending){synth.cancel();window.setTimeout(()=>{try{synth.speak(u);}catch(err){}},120);}else{synth.speak(u);}}catch(err){speechStatus('Não foi possível iniciar o áudio.');}
 window.setTimeout(()=>{if(!synth.speaking&&!synth.pending)speechStatus('O navegador não iniciou a reprodução. Verifique o volume, aguarde alguns segundos e toque novamente.');},1800);
 }catch(err){speechStatus('Não foi possível iniciar o áudio. Feche e abra o app e tente novamente.');}
 }
@@ -99,7 +85,7 @@ function downloadBackup(){const data=backupPayload(),blob=new Blob([JSON.stringi
 function restoreBackup(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(String(reader.result||''));if(data.app!=='Hello English'||data.schemaVersion!==1||!data.profiles||!data.profiles.kenia||!data.profiles.lara)throw new Error('Arquivo incompatível');if(!confirm('A restauração substituirá os dados atuais dos dois perfis pelos dados deste backup. Deseja continuar?'))return;['kenia','lara'].forEach(p=>{const item=data.profiles[p];localStorage.setItem('hello-english-v1:'+p,JSON.stringify(item.progress||{}));localStorage.setItem('hello-english-day-v2:'+p,JSON.stringify(item.daily||{}));});alert('Backup restaurado para os dois perfis. O aplicativo será atualizado.');selectProfile(activeProfile||'kenia');}catch(err){alert('Não foi possível restaurar. Confira se você selecionou um backup válido do Hello English.');}};reader.onerror=()=>alert('Não foi possível ler esse arquivo. Tente novamente.');reader.readAsText(file);}
 function srAvail(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition);}
 function normW(s){return String(s||'').toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();}
-function falaBox(phrase){let p=esc(phrase),h='<div class="practice-card"><b>🎙️ Sua vez de falar</b><p>Ouça a frase e repita em voz alta.</p><div class="big-phrase">'+p+'</div><div class="two-buttons"><button class="secondary" data-say="'+p+'">🔊 Ouvir</button>';if(srAvail())h+='<button class="secondary" data-recognize data-target="'+p+'">🎤 Falar</button>';h+='</div>'+(srAvail()?'':'<p>Seu navegador não tem reconhecimento de voz: ouça, repita em voz alta e toque em “Consegui repetir”.</p>')+'<button class="secondary full" data-speakdone="'+p+'">✅ Consegui repetir</button><div id="speech-result" class="speech-result"></div></div>';return h;}
+function falaBox(phrase){let p=esc(phrase),h='<div class="practice-card"><b>🎙️ Sua vez de falar</b><p>Ouça a frase e repita em voz alta.</p><div class="big-phrase">'+p+'</div><div class="two-buttons"><button class="secondary" data-say="'+p+'">🔊 Ouvir</button>';if(srAvail())h+='<button class="secondary" data-recognize data-target="'+p+'">🎤 Falar</button>';h+='</div>'+(srAvail()?'':'<p>Sem reconhecimento de voz: ouça, repita e toque em “Consegui repetir”.</p>')+'<button class="secondary full" data-speakdone="'+p+'">✅ Consegui repetir</button><div id="speech-result" class="speech-result"></div></div>';return h;}
 function recognize(target){let SR=window.SpeechRecognition||window.webkitSpeechRecognition,out=document.getElementById('speech-result');if(!out)return;if(!SR){out.textContent='Reconhecimento de voz indisponível neste navegador. Use 🔊 para ouvir e repita em voz alta.';return;}let rec=new SR();rec.lang='en-US';rec.interimResults=false;out.textContent='Pode falar em inglês...';rec.onresult=e=>{let said=e.results[0][0].transcript;if(!target){out.textContent='Você falou: '+said;return;}let tw=normW(target).split(' ').filter(Boolean),sw=normW(said).split(' '),hit=tw.filter(w=>sw.indexOf(w)>=0).length,pct=tw.length?Math.round(hit/tw.length*100):0;out.textContent='Você falou: '+said+' — '+hit+' de '+tw.length+' palavras ('+pct+'%). '+(pct>=80?'Mandou bem! 👏':'Ouça de novo e tente outra vez.');if(pct>=80){state.fala=(state.fala||0)+1;save();}};rec.onerror=()=>out.textContent='Não consegui reconhecer. Tente novamente.';rec.start();}
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;
 if(b.dataset.profile){if(b.dataset.profile==='lara'){selectProfile('lara');return;}document.getElementById('profile-login').innerHTML=loginPrompt();document.getElementById('profile-pin')?.focus();return;}
