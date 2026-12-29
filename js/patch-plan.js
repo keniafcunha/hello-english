@@ -72,7 +72,7 @@
 /* Fixação nível A1: veja, memorize e monte a palavra (4 palavras por dia). */
 (function(){
   var PALAVRAS=[['cat','gato'],['dog','cachorro'],['sun','sol'],['red','vermelho'],['blue','azul'],['book','livro'],['milk','leite'],['rice','arroz'],['fish','peixe'],['door','porta'],['home','casa'],['love','amor'],['name','nome'],['good','bom'],['happy','feliz'],['water','água'],['apple','maçã'],['bread','pão'],['house','casa'],['green','verde'],['night','noite'],['morning','manhã'],['school','escola'],['family','família'],['friend','amigo(a)'],['coffee','café'],['money','dinheiro'],['phone','telefone'],['table','mesa'],['chair','cadeira']];
-  var box=null, rodada=[], i=0, chosen=[], tiles=[], fase='ver', tipTimer=null;
+  var box=null, rodada=[], i=0, chosen=[], tiles=[], fase='ver', tipTimer=null, erros=0;
   function shuffle(a){ for(var k=a.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var t=a[k]; a[k]=a[j]; a[j]=t; } return a; }
   function hoje(){ try{ return today(); }catch(e){ return new Date().toISOString().slice(0,10); } }
   function montarRodada(){
@@ -84,11 +84,12 @@
     if(document.getElementById('fix-css')) return;
     var st=document.createElement('style'); st.id='fix-css';
     st.textContent='#fix{position:fixed;inset:0;z-index:9999;background:#fbf8f3;overflow:auto;padding:20px 16px 40px;box-sizing:border-box}#fix *{box-sizing:border-box}#fix .fx-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#8a7f70;margin-bottom:14px}#fix .fx-x{border:0;background:#efe9df;border-radius:999px;padding:8px 14px;font-size:14px}#fix h2{margin:8px 0 4px;font-size:19px}#fix .fx-en{font-size:40px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#2d2a26;margin:26px 0 6px}#fix .fx-pt{font-size:26px;font-weight:700;color:#f08a5d;margin:0 0 18px}#fix .fx-big{margin-top:26px;width:100%;border:0;border-radius:14px;background:#f08a5d;color:#fff;font-size:18px;font-weight:700;padding:16px}#fix .fx-slots{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 18px}#fix .fx-slot{width:42px;height:48px;border-bottom:3px solid #c9bfae;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;text-transform:uppercase}#fix .fx-slot.on{border-color:#f08a5d}#fix .fx-tiles{display:flex;gap:8px;flex-wrap:wrap}#fix .fx-tile{width:50px;height:50px;border-radius:10px;border:1px solid #d8cfc0;background:#fff;font-size:24px;font-weight:700;text-transform:uppercase}#fix .fx-tile.off{opacity:.25}#fix .fx-msg{margin-top:16px;font-size:17px;min-height:26px}#fix .fx-msg.ok{color:#2e7d32}#fix .fx-msg.no{color:#c62828}#fix .fx-btns{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}#fix .fx-tip{margin-top:14px;font-size:28px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#8a7f70}';
+    st.textContent+='#fix .fx-hint{margin-top:12px;background:#fff4e0;border:1px solid #f3cd94;border-radius:12px;padding:10px 12px;font-size:15px;font-weight:700;color:#8a5a1f}';
     document.head.appendChild(st);
   }
   function abrir(){ css(); if(!box){ box=document.createElement('div'); box.id='fix'; document.body.appendChild(box); box.addEventListener('click', clique); } box.style.display='block'; montarRodada(); i=0; fase='ver'; pintar(); document.body.style.overflow='hidden'; }
   function fechar(){ if(box) box.style.display='none'; document.body.style.overflow=''; try{ if(typeof render==='function') render(); }catch(e){} }
-  function nova(i2){ var w=rodada[i2][0].toUpperCase().split(''); tiles=shuffle(w.map(function(l){ return {l:l, usada:false}; })); chosen=[]; fase='ver'; }
+  function nova(i2){ var w=rodada[i2][0].toUpperCase().split(''); tiles=shuffle(w.map(function(l){ return {l:l, usada:false}; })); chosen=[]; fase='ver'; erros=0; }
   function topo(){ return '<div class="fx-top"><span>FIXAÇÃO · NIVEL A1 · '+(i+1)+'/'+rodada.length+'</span><button class="fx-x" data-fxclose="1">Fechar ✕</button></div>'; }
   function pintar(fim){
     if(fim){ box.innerHTML=topo()+'<h2>🎉 Muito bem!</h2><p style="margin:6px 0 0;color:#8a7f70">Você treinou as 4 palavras de hoje.</p><div class="fx-btns"><button class="fx-x" data-fxclose="1">Voltar ao início</button></div>'; return; }
@@ -98,9 +99,16 @@
       return;
     }
     var sl='', ti='', k, ww=w[0].toUpperCase();
+    var dica=erros>=3 ? '<div class="fx-hint">💡 '+dicaTexto(ww)+'</div>' : '';
     for(k=0;k<ww.length;k++){ sl+='<div class="fx-slot'+(chosen[k]?' on':'')+'">'+(chosen[k]||'')+'</div>'; }
     for(k=0;k<tiles.length;k++){ ti+='<button class="fx-tile'+(tiles[k].usada?' off':'')+'" data-fx="'+k+'">'+tiles[k].l+'</button>'; }
-    box.innerHTML=topo()+'<h2>Monte a palavra em inglês</h2><div class="fx-pt">'+w[1]+'</div><div class="fx-slots">'+sl+'</div><div class="fx-tiles">'+ti+'</div><div class="fx-msg" id="fxm"></div><div class="fx-btns"><button class="fx-x" data-fxtip="1">Ver a palavra</button><button class="fx-x" data-fxclear="1">Apagar</button></div><div class="fx-tip" id="fxtip"></div>';
+    box.innerHTML=topo()+'<h2>Monte a palavra em inglês</h2><div class="fx-pt">'+w[1]+'</div>'+dica+'<div class="fx-slots">'+sl+'</div><div class="fx-tiles">'+ti+'</div><div class="fx-msg" id="fxm"></div><div class="fx-btns"><button class="fx-x" data-fxtip="1">Ver a palavra</button><button class="fx-x" data-fxclear="1">Apagar</button></div><div class="fx-tip" id="fxtip"></div>';
+  }
+  function dicaTexto(w){
+    if(erros===3) return 'A palavra tem '+w.length+' letras e termina com “'+w[w.length-1]+'”.';
+    if(erros===4) return 'Ela começa com “'+w.slice(0,2)+'”.';
+    var r=w[0]; for(var q=1;q<w.length;q++){ r+=' _'; }
+    return 'A palavra é '+r+'.';
   }
   function clique(e){
     var t=e.target; if(!t||!t.closest) return;
@@ -117,7 +125,8 @@
       var m=document.getElementById('fxm');
       if(atual===w){ if(m){ m.className='fx-msg ok'; m.textContent='✓ Isso! '+rodada[i][0]+' = '+rodada[i][1]; }
         setTimeout(function(){ i++; if(i>=rodada.length){ pintar(true); } else { nova(i); pintar(); } }, 1000); return; }
-      if(m){ m.className='fx-msg no'; m.textContent='✕ Quase! Toque em “Ver a palavra” se precisar.'; }
+      erros++;
+      if(m){ m.className='fx-msg no'; m.textContent=erros>=3?'✕ Quase! Veja a dica abaixo. 💡':'✕ Quase!'; }
       setTimeout(function(){ chosen=[]; tiles.forEach(function(tl){ tl.usada=false; }); pintar(); }, 1000); return;
     }
     pintar();
