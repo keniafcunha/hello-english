@@ -87,34 +87,30 @@
     st.textContent+='#fix .fx-hint{margin-top:12px;background:#fff4e0;border:1px solid #f3cd94;border-radius:12px;padding:10px 12px;font-size:15px;font-weight:700;color:#8a5a1f}';
     document.head.appendChild(st);
   }
-  function abrir(){ css(); if(!box){ box=document.createElement('div'); box.id='fix'; document.body.appendChild(box); box.addEventListener('click', clique); } box.style.display='block'; montarRodada(); i=0; fase='ver'; pintar(); document.body.style.overflow='hidden'; }
+  function abrir(){ css(); if(!box){ box=document.createElement('div'); box.id='fix'; document.body.appendChild(box); box.addEventListener('click', clique); } box.style.display='block'; montarRodada(); i=0; nova(0); pintar(); document.body.style.overflow='hidden'; }
   function fechar(){ if(box) box.style.display='none'; document.body.style.overflow=''; try{ if(typeof render==='function') render(); }catch(e){} }
-  function nova(i2){ var w=rodada[i2][0].toUpperCase().split(''); tiles=shuffle(w.map(function(l){ return {l:l, usada:false}; })); chosen=[]; fase='ver'; erros=0; }
+  function nova(i2){ var w=rodada[i2][0].toUpperCase().split(''); tiles=shuffle(w.map(function(l){ return {l:l, usada:false}; })); chosen=[]; fase='montar'; erros=0; for(var q=0;q<tiles.length;q++){ if(!tiles[q].usada && tiles[q].l===w[0]){ tiles[q].usada=true; chosen=[w[0]]; break; } } }
   function topo(){ return '<div class="fx-top"><span>FIXAÇÃO · NIVEL A1 · '+(i+1)+'/'+rodada.length+'</span><button class="fx-x" data-fxclose="1">Fechar ✕</button></div>'; }
   function pintar(fim){
     if(fim){ box.innerHTML=topo()+'<h2>🎉 Muito bem!</h2><p style="margin:6px 0 0;color:#8a7f70">Você treinou as 4 palavras de hoje.</p><div class="fx-btns"><button class="fx-x" data-fxclose="1">Voltar ao início</button></div>'; return; }
     var w=rodada[i];
-    if(fase==='ver'){
-      box.innerHTML=topo()+'<h2>Olhe e memorize</h2><div class="fx-en">'+w[0]+'</div><div class="fx-pt">'+w[1]+'</div><p style="margin:0;color:#8a7f70">Leia a palavra em inglês duas vezes. Depois você vai montá-la.</p><button class="fx-big" data-fxgo="1">Pronto, vamos montar →</button>';
-      return;
-    }
     var sl='', ti='', k, ww=w[0].toUpperCase();
     var dica=erros>=3 ? '<div class="fx-hint">💡 '+dicaTexto(ww)+'</div>' : '';
     for(k=0;k<ww.length;k++){ sl+='<div class="fx-slot'+(chosen[k]?' on':'')+'">'+(chosen[k]||'')+'</div>'; }
     for(k=0;k<tiles.length;k++){ ti+='<button class="fx-tile'+(tiles[k].usada?' off':'')+'" data-fx="'+k+'">'+tiles[k].l+'</button>'; }
-    box.innerHTML=topo()+'<h2>Monte a palavra em inglês</h2><div class="fx-pt">'+w[1]+'</div>'+dica+'<div class="fx-slots">'+sl+'</div><div class="fx-tiles">'+ti+'</div><div class="fx-msg" id="fxm"></div><div class="fx-btns"><button class="fx-x" data-fxtip="1">Ver a palavra</button><button class="fx-x" data-fxclear="1">Apagar</button></div><div class="fx-tip" id="fxtip"></div>';
+    box.innerHTML=topo()+'<h2>Qual é a palavra em inglês?</h2><div class="fx-pt">'+w[1]+'</div>'+dica+'<div class="fx-slots">'+sl+'</div><div class="fx-tiles">'+ti+'</div><div class="fx-msg" id="fxm"></div><div class="fx-btns"><button class="fx-x" data-fxclear="1">Apagar</button></div><div class="fx-tip" id="fxtip"></div>';
   }
   function dicaTexto(w){
     if(erros===3) return 'A palavra tem '+w.length+' letras e termina com “'+w[w.length-1]+'”.';
-    if(erros===4) return 'Ela começa com “'+w.slice(0,2)+'”.';
-    var r=w[0]; for(var q=1;q<w.length;q++){ r+=' _'; }
-    return 'A palavra é '+r+'.';
+    if(erros===4 && w.length>2) return 'A segunda letra é “'+w[1]+'”.';
+    if(erros===4) return 'Tem 2 letras: começa com “'+w[0]+'” e termina com “'+w[1]+'”.';
+    var nh=Math.ceil(w.length/2), r=w.slice(0,nh); for(var q=nh;q<w.length;q++){ r+=' _'; }
+    return 'Ela começa assim: '+r+'.';
   }
   function clique(e){
     var t=e.target; if(!t||!t.closest) return;
     if(t.closest('[data-fxclose]')){ fechar(); return; }
     if(t.closest('[data-fxgo]')){ fase='montar'; pintar(); return; }
-    if(t.closest('[data-fxtip]')){ var tp=document.getElementById('fxtip'); if(tp){ tp.textContent=rodada[i][0].toLowerCase(); if(tipTimer) clearTimeout(tipTimer); tipTimer=setTimeout(function(){ if(tp) tp.textContent=''; }, 3000); } return; }
     if(t.closest('[data-fxclear]')){ chosen=[]; tiles.forEach(function(tl){ tl.usada=false; }); pintar(); return; }
     var b=t.closest('[data-fx]'); if(!b) return;
     var k=Number(b.getAttribute('data-fx')); if(tiles[k].usada) return;
