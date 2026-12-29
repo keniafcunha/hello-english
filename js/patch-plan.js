@@ -1,8 +1,18 @@
-/* js/patch-plan.js — o Plano de hoje marca o item, abre o conteúdo e conclui a Revisão. */
+/* js/patch-plan.js — Plano de hoje: abre, marca, conclui a Revisão; fim da tarefa volta ao início. */
 (function(){
   function go(sel){ var b = document.querySelector(sel); if(b) b.click(); return b; }
+  function passou(){ try{ return !!(ex && (ex.review || ex.correct / ex.items.length >= .6)); }catch(err){ return false; } }
   document.addEventListener('click', function(e){
-    var it = e.target && e.target.closest ? e.target.closest('.routine-item') : null;
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var fb = t.closest('[data-finish]');
+    if(fb){
+      e.preventDefault(); e.stopPropagation();
+      if(passou()){ screen = 'home'; render(); }
+      else { fb.click(); }
+      return;
+    }
+    var it = t.closest('.routine-item');
     if(!it) return;
     var box = it.querySelector('input[data-routine]');
     if(!box) return;
@@ -21,7 +31,7 @@
     }, 60);
   }, true);
 
-  /* Revisão concluída: sem questões pendentes na sessão de revisão -> marca o bloco Revisão (índice 0). */
+  /* Revisão concluída: sem questões pendentes -> marca o bloco Revisão. */
   setInterval(function(){
     try{
       if(typeof DAY === 'undefined' || !DAY) return;
@@ -36,4 +46,12 @@
       }
     }catch(err){}
   }, 700);
+
+  /* Botão do fim da tarefa passa a dizer "Voltar ao início". */
+  var obs = new MutationObserver(function(){
+    var b = document.querySelector('[data-finish]');
+    if(b && /trilha/i.test(b.textContent)) b.textContent = 'Voltar ao início →';
+  });
+  var alvo = document.getElementById('app');
+  if(alvo) obs.observe(alvo, {childList:true, subtree:true});
 })();
