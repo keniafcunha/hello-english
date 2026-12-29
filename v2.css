@@ -14,3 +14,15 @@
 .profile-card:active{transform:scale(.98)}
 .pin-panel{background:#fff}
 @media(max-width:380px){.profile-screen{padding:22px 16px}.profile-options{gap:9px}.profile-card{min-height:150px}}
+
+/* Identidade visual independente do perfil Lara */
+#app.lara-theme{--bg:#f0faff;--ink:#173747;--muted:#587887;--line:#d8edf5;--paper:#ffffff;--primary:#159fc4;--soft:#e0f6fc;--mint:#e2f8ef;--shadow:0 10px 30px rgba(20,112,145,.08);background:var(--bg);color:var(--ink)}
+#app.lara-theme .hero{background:linear-gradient(135deg,#159fc4,#64cce3);box-shadow:0 14px 32px #159fc433}
+#app.lara-theme .progress i{background:linear-gradient(90deg,#159fc4,#79d8e9)}
+#app.lara-theme .profile-actions button{background:#e0f6fc;color:#087da2}
+#app.lara-theme .active-profile b{color:#087da2}
+#app.lara-theme .profile-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.profile-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.active-profile{gap:8px;flex-wrap:wrap}
+.profile-actions button{border:0;background:var(--soft);color:var(--primary);border-radius:9px;padding:7px 9px;font-size:10px;font-weight:750}
+@media(max-width:390px){.active-profile{align-items:flex-start}.profile-actions{width:100%;justify-content:space-between}.profile-actions button{flex:1}}
